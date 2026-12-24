@@ -4244,6 +4244,21 @@
 "shares": 230000000.0,
 "shares_src": "balance sheet 2026-09-30"
 },
+"LNG": {
+"capex": -3392000000.0,
+"cf_period": "last 4 quarters to 2026-09-30",
+"debt": 26301000000.0,
+"equity": 6555000000.0,
+"equity_date": "2026-09-30",
+"equity_prior": 6749000000.0,
+"equity_prior_date": "2025-09-30",
+"fetched": "2026-12-24",
+"net_income": 3038000000.0,
+"ni_period": "last 4 quarters to 2026-09-30",
+"ocf": 7179000000.0,
+"shares": 205100000.0,
+"shares_src": "balance sheet 2026-09-30"
+},
 "LNT": {
 "capex": -1224000000.0,
 "cf_period": "last 4 quarters to 2026-09-30",
@@ -5892,6 +5907,21 @@
 "ni_period": "last 4 quarters to 2026-09-30",
 "ocf": 1770930000.0,
 "shares": 140639154.0,
+"shares_src": "balance sheet 2026-09-30"
+},
+"ROIV": {
+"capex": -8209000.0,
+"cf_period": "last 4 quarters to 2026-09-30",
+"debt": 106570000.0,
+"equity": 4020315000.0,
+"equity_date": "2026-09-30",
+"equity_prior": 4362331000.0,
+"equity_prior_date": "2025-09-30",
+"fetched": "2026-12-24",
+"net_income": -344353000.0,
+"ni_period": "last 4 quarters to 2026-09-30",
+"ocf": -36388000.0,
+"shares": 723687406.0,
 "shares_src": "balance sheet 2026-09-30"
 },
 "ROK": {
