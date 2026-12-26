@@ -1,11 +1,14 @@
 """Tests with small made-up statements. Nothing here uses the network."""
 
+import json
+from datetime import date
 from types import SimpleNamespace
 
 import pandas as pd
 import pytest
 
 import fetch_data as fd
+import rebuild_cache
 
 Q = ["2026-09-30", "2026-06-30", "2026-03-31", "2025-12-31", "2025-09-30", "2025-06-30"]
 FY = ["2025-12-31", "2024-12-31"]
@@ -143,3 +146,63 @@ def test_momentum_skips_the_latest_month_and_uses_adjusted_prices():
 def test_momentum_needs_twelve_months_of_prices():
     assert record(closes=prices(252))["metrics"]["momentum"] is None
     assert record(closes=prices(253))["metrics"]["momentum"] is not None
+
+
+# ------------------------------------------------------------ FCF exclusion
+@pytest.mark.parametrize("sub, excluded", [
+    ("Diversified Banks", True), ("Investment Banking & Brokerage", True), ("Property & Casualty Insurance", True),
+    ("Transaction & Payment Processing Services", False), ("Financial Exchanges & Data", False), ("Insurance Brokers", False)])
+def test_only_some_financials_are_excluded(sub, excluded):
+    assert (sub in fd.FCF_EXCLUDED) is excluded
+
+
+def test_excluded_firm_ignores_missing_cash_flow():
+    f = fd.select_flows(table(Q, ni=[1, 2, 3, 4, 5, 6]), ANNUAL_NI, table(Q[:1], ocf=[10]), None, fcf_excluded=True)
+    assert f["net_income"] == 10 and f["ni_ends"] == Q[:4]
+    r = record(sub="Diversified Banks", **f)
+    assert r["metrics"]["fcf_yield"] is None and r["inputs"]["fcf"] is None
+    assert "not meaningful" in r["fcf_note"] and "hard to compare" in r["debt_note"]
+
+
+def test_excluded_firm_is_left_out_of_the_ranking():
+    bank = record(sub="Diversified Banks", ocf=None, capex=None, cf_ends=[], fcf_missing="excluded")
+    low, high = record(ocf=30.0), record(ocf=90.0)
+    fd.add_percentiles([bank, low, high])
+    assert [s["percentiles"]["fcf_yield"] for s in (bank, low, high)] == [None, 0, 100]
+
+
+# ------------------------------------------------------------ cache
+@pytest.fixture
+def files(tmp_path, monkeypatch):
+    monkeypatch.setattr(fd, "CACHE", tmp_path / "cache.json")
+    monkeypatch.setattr(rebuild_cache, "CACHE", tmp_path / "cache.json")
+    monkeypatch.setattr(rebuild_cache, "METRICS", tmp_path / "metrics.json")
+    return tmp_path
+
+
+def test_old_cache_is_ignored(files):
+    (files / "cache.json").write_text('{"AAPL": {"net_income": 1}}')
+    assert fd.load_cache() == {}
+
+
+def test_rebuilt_cache_gives_the_same_record(files):
+    first = record()
+    (files / "metrics.json").write_text(json.dumps({"version": fd.DATA_VERSION, "generated_at": "2026-12-27", "stocks": [first]}))
+    rebuild_cache.main()
+    entry = fd.load_cache()["TEST"]
+    assert not fd.is_stale("TEST", entry, date(2026, 12, 28))
+    assert fd.is_stale("TEST", entry, date(2026, 12, 28), fcf_excluded=True)
+    assert record(**entry) == first
+
+
+def test_rebuild_refuses_old_metrics(files):
+    (files / "metrics.json").write_text('{"stocks": []}')
+    with pytest.raises(SystemExit):
+        rebuild_cache.main()
+
+
+def test_very_old_shared_year_is_not_used():
+    # Capex stops at 2024, so the only shared year is far behind net income.
+    f = fd.select_flows(table(Q, ni=[1, 2, 3, 4, 5, 6]), ANNUAL_NI, table(Q, ocf=[10] * 6),
+                        table(FY, ocf=[2000, 1800], capex=[None, -400]))
+    assert f["net_income"] == 10 and f["ocf"] is None and f["fcf_missing"] == "matching period"

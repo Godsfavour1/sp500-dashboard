@@ -34,7 +34,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from rules import PRIOR_EQUITY_DAYS, days_between, is_full_period, prior_equity_ok
+from rules import DATA_VERSION, FCF_EXCLUDED, MAX_YEAR_LAG_DAYS, PRIOR_EQUITY_DAYS, days_between, is_full_period, prior_equity_ok
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "data" / "metrics.json"
@@ -57,6 +57,7 @@ def get_constituents() -> pd.DataFrame:
         "symbol": table["Symbol"].astype(str).str.strip(),
         "name": table["Security"].astype(str).str.strip(),
         "sector": table["GICS Sector"].astype(str).str.strip(),
+        "sub_industry": table["GICS Sub-Industry"].astype(str).str.strip(),
     })
     df["yahoo"] = df["symbol"].str.replace(".", "-", regex=False)
     return df
@@ -210,7 +211,7 @@ def select_equity(qb: pd.DataFrame | None, ab: pd.DataFrame | None) -> dict:
     return out
 
 
-def select_flows(qi, ai, qc, ac) -> dict:
+def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
     """Net income, operating cash flow and capex, all for the same period.
 
     If free cash flow can't be calculated, `fcf_missing` says why and net
@@ -221,13 +222,16 @@ def select_flows(qi, ai, qc, ac) -> dict:
     capex = _row(qc, CAPEX_ROWS), _row(ac, CAPEX_ROWS)
 
     missing, kind, dates = None, None, []
-    if ocf[0] is None and ocf[1] is None:
+    if fcf_excluded:
+        missing = "excluded"
+    elif ocf[0] is None and ocf[1] is None:
         missing = "operating cash flow"
     elif capex[0] is None and capex[1] is None:
         missing = "capital expenditure"
     else:
         kind, dates = select_period([ni[0], ocf[0], capex[0]], [ni[1], ocf[1], capex[1]])
-        if kind is None:
+        newest = max((r.index[0] for r in ni if r is not None), default=None)
+        if kind is None or kind == "year" and (newest - dates[0]).days > MAX_YEAR_LAG_DAYS:
             missing = "matching period"
     if missing:
         kind, dates = select_period([ni[0]], [ni[1]])
@@ -243,7 +247,7 @@ def select_flows(qi, ai, qc, ac) -> dict:
     }
 
 
-def get_fundamentals(ticker: str) -> dict:
+def get_fundamentals(ticker: str, fcf_excluded: bool = False) -> dict:
     last_err = None
     for attempt in range(3):
         try:
@@ -255,11 +259,11 @@ def get_fundamentals(ticker: str) -> dict:
             if (qi is None or qi.empty) and (ai is None or ai.empty) or (qb is None or qb.empty) and (ab is None or ab.empty):
                 raise RuntimeError("empty financial statements (likely rate-limited)")
             # One empty table may be throttling or a real gap: retry, then accept it.
-            if attempt < 2 and any(df is None or df.empty for df in (qi, ai, qc, ac, qb, ab)):
+            if attempt < 2 and any(df is None or df.empty for df in (qi, ai, qb, ab) + (() if fcf_excluded else (qc, ac))):
                 time.sleep(5 + attempt * 10)
                 continue
 
-            flows = select_flows(qi, ai, qc, ac)
+            flows = select_flows(qi, ai, qc, ac, fcf_excluded)
             eq = select_equity(qb, ab)
             equity = eq["equity"]
 
@@ -293,11 +297,18 @@ def get_fundamentals(ticker: str) -> dict:
 
 # ---------------------------------------------------------------- metrics
 FCF_MISSING_NOTES = {
+    "excluded": "FCF yield is not shown for banks, brokers, asset managers, lenders and insurers. Customer deposits, loans, "
+                "trading and policy money run through their operating cash flow, so free cash flow is not meaningful.",
     "operating cash flow": "FCF yield is n/a because Yahoo Finance has no operating cash flow figure for this company.",
     "capital expenditure": "FCF yield is n/a because Yahoo Finance has no capital expenditure figure for this company, "
                            "and treating it as zero would overstate free cash flow.",
-    "matching period": "FCF yield is n/a because net income and cash flow are not available for the same period.",
+    "matching period": "FCF yield is n/a because net income and cash flow are not available for the same recent period.",
 }
+
+
+DEBT_NOTE = ("Debt-to-equity is hard to compare for banks, brokers, asset managers, lenders and insurers, "
+             "because borrowing and customer money are part of how they do business.")
+HOLDING_NOTE = "This company owns large insurance businesses, so treat its FCF yield and debt-to-equity with care."
 
 
 def ratio(a, b):
@@ -342,6 +353,12 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
                      "so ROE uses the latest equity only, not an average.")
     if fcf is None and f["fcf_missing"]:
         notes.append(FCF_MISSING_NOTES[f["fcf_missing"]])
+    debt_note = None
+    if row.sub_industry in FCF_EXCLUDED:
+        debt_note = DEBT_NOTE
+        notes.append(debt_note)
+    elif row.sub_industry == "Multi-Sector Holdings":  # Berkshire Hathaway
+        notes.append(HOLDING_NOTE)
     if f["ni_ends"] and f["equity_date"] and days_between(f["equity_date"], f["ni_ends"][0]) > 45:
         notes.append(f"Yahoo Finance is missing a more recent quarter, so income and any cash flow figures cover the "
                      f"{period_label(f['ni_ends'])}. They are older than the balance sheet ({f['equity_date']}).")
@@ -355,7 +372,7 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
         "momentum": mom,
     }
     return {
-        "ticker": row.symbol, "name": row.name, "sector": row.sector,
+        "ticker": row.symbol, "name": row.name, "sector": row.sector, "sub_industry": row.sub_industry,
         "price": price, "price_date": price_date,
         "shares": f["shares"], "shares_src": f["shares_src"], "market_cap": mcap,
         "inputs": {
@@ -370,6 +387,7 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
         "metrics": metrics,
         "monthly": monthly_averages(closes),
         "notes": notes,
+        "fcf_note": FCF_MISSING_NOTES.get(f["fcf_missing"]), "debt_note": debt_note,
     }
 
 
@@ -402,17 +420,22 @@ def clean(o):
 # job well under Yahoo's rate limits.
 def load_cache() -> dict:
     if CACHE.exists():
-        return json.loads(CACHE.read_text(encoding="utf-8"))
+        data = json.loads(CACHE.read_text(encoding="utf-8"))
+        if data.get("version") == DATA_VERSION:
+            return data["stocks"]
+        print("cache was calculated the old way; refetching every stock")
     return {}
 
 
 def save_cache(cache: dict) -> None:
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    CACHE.write_text(json.dumps(clean(cache), indent=0, sort_keys=True), encoding="utf-8")
+    CACHE.write_text(json.dumps(clean({"version": DATA_VERSION, "stocks": cache}), indent=0, sort_keys=True), encoding="utf-8")
 
 
-def is_stale(ticker: str, entry: dict | None, today) -> bool:
+def is_stale(ticker: str, entry: dict | None, today, fcf_excluded: bool = False) -> bool:
     if not entry or entry.get("equity") is None or entry.get("net_income") is None or not entry.get("shares"):
+        return True
+    if (entry["fcf_missing"] == "excluded") != fcf_excluded:  # reclassified since it was fetched
         return True
     age = (today - datetime.strptime(entry["fetched"], "%Y-%m-%d").date()).days
     return age >= 5 + zlib.crc32(ticker.encode()) % 5
@@ -432,12 +455,13 @@ def main(limit: int | None = None) -> int:
 
     cache = load_cache()
     today = datetime.now(timezone.utc).date()
-    todo = [t for t in tickers if is_stale(t, cache.get(t), today)]
+    excluded = dict(zip(cons["yahoo"], cons["sub_industry"].isin(FCF_EXCLUDED).tolist()))
+    todo = [t for t in tickers if is_stale(t, cache.get(t), today, excluded[t])]
     print(f"fundamentals: {len(tickers) - len(todo)} cached, {len(todo)} to fetch")
 
     failed = []
     with ThreadPoolExecutor(WORKERS) as ex:
-        futs = {ex.submit(get_fundamentals, t): t for t in todo}
+        futs = {ex.submit(get_fundamentals, t, excluded[t]): t for t in todo}
         for i, fut in enumerate(as_completed(futs), 1):
             t = futs[fut]
             try:
@@ -455,7 +479,7 @@ def main(limit: int | None = None) -> int:
         still = []
         for t in failed:
             try:
-                cache[t] = {**get_fundamentals(t), "fetched": str(today)}
+                cache[t] = {**get_fundamentals(t, excluded[t]), "fetched": str(today)}
             except Exception as e:
                 still.append(t)
                 print("  failed again", e, file=sys.stderr)
@@ -469,7 +493,9 @@ def main(limit: int | None = None) -> int:
     previous = {}
     if OUT.exists():
         try:
-            previous = {s["ticker"]: s for s in json.loads(OUT.read_text(encoding="utf-8"))["stocks"]}
+            old_out = json.loads(OUT.read_text(encoding="utf-8"))
+            if old_out.get("version") == DATA_VERSION:
+                previous = {s["ticker"]: s for s in old_out["stocks"]}
         except Exception:
             pass
 
@@ -499,6 +525,7 @@ def main(limit: int | None = None) -> int:
         return 1
 
     out = {
+        "version": DATA_VERSION,
         "as_of": as_of,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "source": "Prices and financial statements from Yahoo Finance via yfinance; constituents from Wikipedia.",
