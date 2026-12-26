@@ -35,9 +35,9 @@ const METRICS = {
   earnings_yield: {
     label: "Earnings yield",
     fmt: pct,
-    definition: "How much profit the company earned over the last year for every dollar of its market value. It is the inverse of the P/E ratio, so a higher earnings yield means the stock is cheaper relative to its earnings.",
-    formula: "Earnings yield = Net income (TTM) ÷ Market cap",
-    read: (v) => `For every $100 of market value, ${v < 0 ? "the company lost" : "the company earned"} about $${Math.abs(v * 100).toFixed(2)} over the last twelve months. That is a P/E of ${v > 0 ? (1 / v).toFixed(1) : "n/a (loss-making)"}.`,
+    definition: "How much profit the company earned over 12 months for every dollar of its market value. It is the inverse of the P/E ratio, so a higher earnings yield means the stock is cheaper relative to its earnings.",
+    formula: "Earnings yield = Net income (12 months) ÷ Market cap",
+    read: (v) => `For every $100 of market value, ${v < 0 ? "the company lost" : "the company earned"} about $${Math.abs(v * 100).toFixed(2)} over the 12 months shown above. That is a P/E of ${v > 0 ? (1 / v).toFixed(1) : "n/a (loss-making)"}.`,
     calc: (s) => [
       ...mcapRows(s),
       ["Net income", `${money(s.inputs.net_income)} · ${s.inputs.ni_period || "period n/a"}`],
@@ -49,11 +49,11 @@ const METRICS = {
     fmt: pct,
     definition: "Free cash flow is the cash a business generates after paying for its equipment and buildings. FCF yield compares that cash to the company's market value. A higher yield means more cash generated per dollar invested in the stock.",
     formula: "FCF yield = (Operating cash flow − Capital expenditure) ÷ Market cap",
-    read: (v) => `For every $100 of market value, the business ${v < 0 ? "burned" : "generated"} about $${Math.abs(v * 100).toFixed(2)} of free cash over the last twelve months.`,
-    calc: (s) => [
+    read: (v) => `For every $100 of market value, the business ${v < 0 ? "burned" : "generated"} about $${Math.abs(v * 100).toFixed(2)} of free cash over the 12 months shown above.`,
+    calc: (s) => s.fcf_note ? [["FCF yield", "n/a"]] : [
       ...mcapRows(s),
       ["Operating cash flow", `${money(s.inputs.operating_cash_flow)} · ${s.inputs.cf_period || "period n/a"}`],
-      ["Capital expenditure", money(s.inputs.capex == null ? null : Math.abs(s.inputs.capex))],
+      ["Capital expenditure", `${money(s.inputs.capex == null ? null : Math.abs(s.inputs.capex))} · ${s.inputs.cf_period || "period n/a"}`],
       ["Free cash flow", `${money(s.inputs.operating_cash_flow)} − ${money(s.inputs.capex == null ? null : Math.abs(s.inputs.capex))} = ${money(s.inputs.fcf)}`],
       ["FCF yield", `${money(s.inputs.fcf)} ÷ ${money(s.market_cap)} = ${pct(s.metrics.fcf_yield)}`],
     ],
@@ -74,8 +74,8 @@ const METRICS = {
     label: "ROE",
     fmt: pct,
     definition: "Return on equity measures how much profit the company produces with the money shareholders have invested in it. A higher ROE means management turns each dollar of equity into more profit.",
-    formula: "ROE = Net income (TTM) ÷ Average shareholders' equity",
-    read: (v) => `The company earned about $${(v * 100).toFixed(1)} of profit for every $100 of shareholders' equity over the last year.`,
+    formula: "ROE = Net income (12 months) ÷ Average shareholders' equity",
+    read: (v) => `The company earned about $${(v * 100).toFixed(1)} of profit for every $100 of shareholders' equity over the 12 months shown above.`,
     calc: (s) => {
       const i = s.inputs;
       const rows = [["Net income", `${money(i.net_income)} · ${i.ni_period || "period n/a"}`]];
@@ -84,7 +84,7 @@ const METRICS = {
         rows.push(["Equity a year earlier", `${money(i.equity_prior)}  (${date(i.equity_prior_date)})`]);
         rows.push(["Average equity", `(${money(i.equity)} + ${money(i.equity_prior)}) ÷ 2 = ${money(i.avg_equity)}`]);
       } else {
-        rows.push(["Shareholders' equity", `${money(i.equity)}  (${date(i.equity_date)}; prior-year figure unavailable, so latest is used)`]);
+        rows.push(["Shareholders' equity", `${money(i.equity)}  (${date(i.equity_date)}; no balance sheet from about a year earlier, so latest only)`]);
       }
       rows.push(["ROE", `${money(i.net_income)} ÷ ${money(i.avg_equity)} = ${pct(s.metrics.roe)}`]);
       return rows;
@@ -179,6 +179,9 @@ function renderDetail() {
   const s = current, k = currentMetric, m = METRICS[k], v = s.metrics[k], p = s.percentiles?.[k];
   document.querySelectorAll(".metric").forEach((b) => b.setAttribute("aria-selected", b.dataset.k === k));
   const rows = m.calc(s);
+  const why = k === "fcf_yield" && s.fcf_note ? s.fcf_note
+    : `This metric could not be calculated for ${s.ticker} because an input is missing or not meaningful.`;
+  const caution = k === "debt_to_equity" && s.debt_note ? ` ${s.debt_note}` : "";
   const n = DATA.stocks.filter((x) => x.metrics[k] != null).length;
   $("detail").setAttribute("aria-labelledby", `tab-${k}`);
   $("detail").innerHTML = `
@@ -188,7 +191,7 @@ function renderDetail() {
     <div class="d-block"><h4>Calculation for ${esc(s.ticker)}</h4>
       <ul class="calc">${rows.map((r, i) => `<li class="${i === rows.length - 1 ? "result" : ""}"><span class="c-k">${r[0]}</span><span class="c-v">${esc(r[1])}</span></li>`).join("")}</ul>
     </div>
-    ${v != null ? `<div class="d-block"><h4>What it means</h4><p class="read">${m.read(v)}${p != null ? ` This is higher than ${p}% of the ${n} S&amp;P 500 stocks with this figure.` : ""}</p></div>` : `<div class="d-block"><h4>What it means</h4><p class="read">This metric could not be calculated for ${esc(s.ticker)} because an input is missing or not meaningful.</p></div>`}
+    ${v != null ? `<div class="d-block"><h4>What it means</h4><p class="read">${m.read(v)}${p != null ? ` This is higher than ${p}% of the ${n} S&amp;P 500 stocks with this figure.` : ""}${esc(caution)}</p></div>` : `<div class="d-block"><h4>What it means</h4><p class="read">${esc(why)}</p></div>`}
   `;
 }
 
