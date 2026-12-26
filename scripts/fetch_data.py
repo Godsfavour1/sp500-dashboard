@@ -3,12 +3,15 @@
 Writes docs/data/metrics.json, which the dashboard reads.
 
 Metrics
-  Earnings yield   = TTM net income / market cap
-  FCF yield        = TTM free cash flow / market cap
+  Earnings yield   = net income / market cap
+  FCF yield        = (operating cash flow - capex) / market cap
   Book-to-market   = shareholders' equity / market cap
-  ROE              = TTM net income / average shareholders' equity
+  ROE              = net income / average shareholders' equity
   Debt-to-equity   = total debt / shareholders' equity
   Momentum (12-1)  = price 1 month ago / price 12 months ago - 1
+
+Net income, operating cash flow and capex cover the same period: the newest
+four consecutive quarters all three have, otherwise the same fiscal year.
 
 Market cap uses the latest official close (the previous session's close
 when the dashboard is viewed the next day).
@@ -30,6 +33,8 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import requests
 import yfinance as yf
+
+from rules import PRIOR_EQUITY_DAYS, days_between, is_full_period, prior_equity_ok
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "data" / "metrics.json"
@@ -117,7 +122,14 @@ def monthly_averages(s: pd.Series, months: int = 12) -> list[dict]:
 
 
 # ---------------------------------------------------------------- fundamentals
+NI_ROWS = ["Net Income Common Stockholders", "Net Income", "Net Income Including Noncontrolling Interests"]
+OCF_ROWS = ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"]
+CAPEX_ROWS = ["Capital Expenditure"]
+EQUITY_ROWS = ["Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"]
+
+
 def _row(df: pd.DataFrame | None, names: list[str]) -> pd.Series | None:
+    """First of the named rows that has any figures, newest first, blanks dropped."""
     if df is None or df.empty:
         return None
     for n in names:
@@ -125,33 +137,110 @@ def _row(df: pd.DataFrame | None, names: list[str]) -> pd.Series | None:
             s = df.loc[n]
             if isinstance(s, pd.DataFrame):
                 s = s.iloc[0]
-            s = pd.to_numeric(s, errors="coerce")
-            # columns are period-end dates; newest first
-            s = s[sorted(s.index, reverse=True)]
-            return s
+            s = pd.to_numeric(s, errors="coerce").dropna()
+            if len(s):
+                return s[sorted(s.index, reverse=True)]  # columns are period-end dates
     return None
-
-
-def _ttm(q: pd.Series | None, a: pd.Series | None):
-    """Sum of last 4 quarters; fall back to latest fiscal year."""
-    if q is not None:
-        last4 = q.iloc[:4]
-        if len(last4) == 4 and last4.notna().all():
-            return float(last4.sum()), "last 4 quarters to %s" % last4.index[0].date()
-    if a is not None:
-        a = a.dropna()
-        if len(a):
-            return float(a.iloc[0]), "Fiscal year ending %s" % a.index[0].date()
-    return None, None
 
 
 def _latest(s: pd.Series | None):
     if s is None:
         return None, None
-    s = s.dropna()
-    if not len(s):
-        return None, None
     return float(s.iloc[0]), str(s.index[0].date())
+
+
+def _shared_dates(rows: list) -> list:
+    """Dates for which every row has a figure, newest first."""
+    if any(r is None for r in rows):
+        return []
+    return sorted(set.intersection(*(set(r.index) for r in rows)), reverse=True)
+
+
+def select_period(quarterly: list, annual: list) -> tuple[str | None, list]:
+    """Pick one reporting period that every row covers.
+
+    Returns ("quarters", four consecutive quarter-ends) if there are any,
+    otherwise ("year", [latest shared fiscal year-end]), otherwise (None, []).
+    Yahoo sometimes leaves a quarter blank or omits it, so the dates are
+    checked rather than assuming four columns make a year.
+    """
+    dates = _shared_dates(quarterly)
+    for i in range(len(dates) - 3):
+        window = dates[i:i + 4]
+        if is_full_period([str(d.date()) for d in window]):
+            return "quarters", window
+    years = _shared_dates(annual)
+    return ("year", years[:1]) if years else (None, [])
+
+
+def _total(quarterly, annual, kind, dates):
+    if kind is None:
+        return None
+    return float((quarterly if kind == "quarters" else annual)[dates].sum())
+
+
+def period_label(ends: list[str]) -> str | None:
+    if not ends:
+        return None
+    return ("four quarters to %s" if len(ends) == 4 else "fiscal year ending %s") % ends[0]
+
+
+def select_equity(qb: pd.DataFrame | None, ab: pd.DataFrame | None) -> dict:
+    """Latest equity, plus the balance sheet closest to 365 days earlier.
+
+    Quarterly statements are checked first, then annual. If neither has one
+    inside the allowed window, the prior figure stays empty.
+    """
+    out = {"equity": None, "equity_date": None, "equity_prior": None, "equity_prior_date": None}
+    latest = _row(qb, EQUITY_ROWS)
+    if latest is None:
+        latest = _row(ab, EQUITY_ROWS)
+    if latest is None:
+        return out
+    out["equity"], out["equity_date"] = _latest(latest)
+    for df in (qb, ab):
+        row = _row(df, [latest.name])  # same line item, so the two are comparable
+        if row is None:
+            continue
+        ok = [d for d in row.index if prior_equity_ok(out["equity_date"], str(d.date()))]
+        if ok:
+            best = min(ok, key=lambda d: abs((latest.index[0] - d).days - PRIOR_EQUITY_DAYS))
+            out["equity_prior"], out["equity_prior_date"] = float(row[best]), str(best.date())
+            break
+    return out
+
+
+def select_flows(qi, ai, qc, ac) -> dict:
+    """Net income, operating cash flow and capex, all for the same period.
+
+    If free cash flow can't be calculated, `fcf_missing` says why and net
+    income uses its own best period. Nothing missing is filled in.
+    """
+    ni = _row(qi, NI_ROWS), _row(ai, NI_ROWS)
+    ocf = _row(qc, OCF_ROWS), _row(ac, OCF_ROWS)
+    capex = _row(qc, CAPEX_ROWS), _row(ac, CAPEX_ROWS)
+
+    missing, kind, dates = None, None, []
+    if ocf[0] is None and ocf[1] is None:
+        missing = "operating cash flow"
+    elif capex[0] is None and capex[1] is None:
+        missing = "capital expenditure"
+    else:
+        kind, dates = select_period([ni[0], ocf[0], capex[0]], [ni[1], ocf[1], capex[1]])
+        if kind is None:
+            missing = "matching period"
+    if missing:
+        kind, dates = select_period([ni[0]], [ni[1]])
+
+    ends = [str(d.date()) for d in dates]
+    has_cf = missing is None
+    return {
+        "net_income": _total(*ni, kind, dates), "ni_ends": ends,
+        "ocf": _total(*ocf, kind, dates) if has_cf else None,
+        "capex": _total(*capex, kind, dates) if has_cf else None,
+        "cf_ends": ends if has_cf else [],
+        "fcf_missing": missing,
+    }
 
 
 def get_fundamentals(ticker: str) -> dict:
@@ -165,32 +254,17 @@ def get_fundamentals(ticker: str) -> dict:
             # Yahoo throttling shows up as silently empty statements: retry.
             if (qi is None or qi.empty) and (ai is None or ai.empty) or (qb is None or qb.empty) and (ab is None or ab.empty):
                 raise RuntimeError("empty financial statements (likely rate-limited)")
+            # One empty table may be throttling or a real gap: retry, then accept it.
+            if attempt < 2 and any(df is None or df.empty for df in (qi, ai, qc, ac, qb, ab)):
+                time.sleep(5 + attempt * 10)
+                continue
 
-            ni_names = ["Net Income Common Stockholders", "Net Income", "Net Income Including Noncontrolling Interests"]
-            net_income, ni_period = _ttm(_row(qi, ni_names), _row(ai, ni_names))
-
-            ocf_n = ["Operating Cash Flow", "Cash Flow From Continuing Operating Activities"]
-            capex_n = ["Capital Expenditure"]
-            q_ocf, q_capex = _row(qc, ocf_n), _row(qc, capex_n)
-            a_ocf, a_capex = _row(ac, ocf_n), _row(ac, capex_n)
-            ocf, ocf_period = _ttm(q_ocf, a_ocf)
-            capex, _ = _ttm(q_capex, a_capex)
-            if ocf is not None and capex is None:
-                capex = 0.0  # some financials report no capex line
-
-            eq_names = ["Stockholders Equity", "Common Stock Equity", "Total Equity Gross Minority Interest"]
-            q_eq = _row(qb, eq_names)
-            if q_eq is None or q_eq.dropna().empty:
-                q_eq = _row(ab, eq_names)
-            equity, bs_date = _latest(q_eq)
-            equity_prior, equity_prior_date = None, None
-            if q_eq is not None:
-                eqd = q_eq.dropna()
-                if len(eqd) >= 5:
-                    equity_prior, equity_prior_date = float(eqd.iloc[4]), str(eqd.index[4].date())
+            flows = select_flows(qi, ai, qc, ac)
+            eq = select_equity(qb, ab)
+            equity = eq["equity"]
 
             debt_row = _row(qb, ["Total Debt"])
-            if debt_row is None or debt_row.dropna().empty:
+            if debt_row is None:
                 debt_row = _row(ab, ["Total Debt"])
             debt, _ = _latest(debt_row)
             if debt is None:
@@ -208,10 +282,7 @@ def get_fundamentals(ticker: str) -> dict:
                 shares, shares_src = float(fi_shares), "Yahoo shares outstanding"
 
             return {
-                "net_income": net_income, "ni_period": ni_period,
-                "ocf": ocf, "capex": capex, "cf_period": ocf_period,
-                "equity": equity, "equity_date": bs_date,
-                "equity_prior": equity_prior, "equity_prior_date": equity_prior_date,
+                **flows, **eq,
                 "debt": debt, "shares": shares, "shares_src": shares_src,
             }
         except Exception as e:  # rate limits, transient HTTP errors
@@ -221,6 +292,14 @@ def get_fundamentals(ticker: str) -> dict:
 
 
 # ---------------------------------------------------------------- metrics
+FCF_MISSING_NOTES = {
+    "operating cash flow": "FCF yield is n/a because Yahoo Finance has no operating cash flow figure for this company.",
+    "capital expenditure": "FCF yield is n/a because Yahoo Finance has no capital expenditure figure for this company, "
+                           "and treating it as zero would overstate free cash flow.",
+    "matching period": "FCF yield is n/a because net income and cash flow are not available for the same period.",
+}
+
+
 def ratio(a, b):
     if a is None or b is None or b == 0 or any(map(lambda x: isinstance(x, float) and math.isnan(x), (a, b))):
         return None
@@ -256,12 +335,22 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
 
     if eq is not None and eq <= 0:
         notes.append("Shareholders' equity is negative, so book-to-market, ROE and debt-to-equity are not meaningful.")
+    elif avg_eq is not None and avg_eq <= 0:
+        notes.append("Average shareholders' equity is negative, so ROE is not meaningful.")
+    elif eq is not None and f["equity_prior"] is None:
+        notes.append("No balance sheet is available from about a year earlier (365 days, give or take 45), "
+                     "so ROE uses the latest equity only, not an average.")
+    if fcf is None and f["fcf_missing"]:
+        notes.append(FCF_MISSING_NOTES[f["fcf_missing"]])
+    if f["ni_ends"] and f["equity_date"] and days_between(f["equity_date"], f["ni_ends"][0]) > 45:
+        notes.append(f"Yahoo Finance is missing a more recent quarter, so income and any cash flow figures cover the "
+                     f"{period_label(f['ni_ends'])}. They are older than the balance sheet ({f['equity_date']}).")
 
     metrics = {
         "earnings_yield": ratio(f["net_income"], mcap),
         "fcf_yield": ratio(fcf, mcap),
         "book_to_market": ratio(eq, mcap) if eq and eq > 0 else None,
-        "roe": ratio(f["net_income"], avg_eq) if avg_eq and avg_eq > 0 else None,
+        "roe": ratio(f["net_income"], avg_eq) if eq and eq > 0 and avg_eq > 0 else None,
         "debt_to_equity": ratio(f["debt"], eq) if eq and eq > 0 else None,
         "momentum": mom,
     }
@@ -270,8 +359,9 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
         "price": price, "price_date": price_date,
         "shares": f["shares"], "shares_src": f["shares_src"], "market_cap": mcap,
         "inputs": {
-            "net_income": f["net_income"], "ni_period": f["ni_period"],
-            "operating_cash_flow": f["ocf"], "capex": f["capex"], "fcf": fcf, "cf_period": f["cf_period"],
+            "net_income": f["net_income"], "ni_period": period_label(f["ni_ends"]), "ni_ends": f["ni_ends"],
+            "operating_cash_flow": f["ocf"], "capex": f["capex"], "fcf": fcf,
+            "cf_period": period_label(f["cf_ends"]), "cf_ends": f["cf_ends"], "fcf_missing": f["fcf_missing"],
             "equity": eq, "equity_date": f["equity_date"],
             "equity_prior": f["equity_prior"], "equity_prior_date": f["equity_prior_date"],
             "avg_equity": avg_eq, "debt": f["debt"],
