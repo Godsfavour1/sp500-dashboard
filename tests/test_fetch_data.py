@@ -131,7 +131,7 @@ def test_negative_average_equity_has_no_roe():
 
 
 def test_older_income_period_is_explained():
-    assert any("missing a more recent quarter" in n for n in record(ni_ends=Q[2:], cf_ends=Q[2:])["notes"])
+    assert any("missing some recent quarterly figures" in n for n in record(ni_ends=Q[2:], cf_ends=Q[2:])["notes"])
     assert not record()["notes"]
 
 

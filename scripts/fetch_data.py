@@ -360,8 +360,8 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
     elif row.sub_industry == "Multi-Sector Holdings":  # Berkshire Hathaway
         notes.append(HOLDING_NOTE)
     if f["ni_ends"] and f["equity_date"] and days_between(f["equity_date"], f["ni_ends"][0]) > 45:
-        notes.append(f"Yahoo Finance is missing a more recent quarter, so income and any cash flow figures cover the "
-                     f"{period_label(f['ni_ends'])}. They are older than the balance sheet ({f['equity_date']}).")
+        notes.append(f"Yahoo Finance is missing some recent quarterly figures, so income (and cash flow, where shown) covers the "
+                     f"{period_label(f['ni_ends'])}. This is older than the balance sheet ({f['equity_date']}).")
 
     metrics = {
         "earnings_yield": ratio(f["net_income"], mcap),
