@@ -20878,21 +20878,16 @@
 "shares_src": "balance sheet 2026-09-30"
 },
 "WELL": {
-"capex": -30728000.0,
-"cf_ends": [
-"2026-03-31",
-"2025-12-31",
-"2025-09-30",
-"2025-06-30"
-],
+"capex": null,
+"cf_ends": [],
 "debt": 21163221000.0,
 "equity": 48581993000.0,
 "equity_date": "2026-09-30",
 "equity_prior": 38756818000.0,
 "equity_prior_date": "2025-09-30",
-"fcf_missing": null,
+"fcf_missing": "reliable capital expenditure",
 "fetched": "2026-12-27",
-"flow_source": "Yahoo",
+"flow_source": "SEC",
 "fy": {
 "capex": {
 "2024-12-31": -58115000.0,
@@ -20907,16 +20902,25 @@
 "2025-12-31": 2881677000.0
 }
 },
-"net_income": 1407560000.0,
+"net_income": 1666702000.0,
 "ni_ends": [
-"2026-03-31",
-"2025-12-31",
-"2025-09-30",
-"2025-06-30"
+"2026-09-30"
 ],
-"ocf": 2952730000.0,
+"ocf": null,
 "prior_source": "Yahoo",
 "sec_checked": true,
+"sec_detail": {
+"net_income": {
+"parts": [
+936845000.0,
+1570261000.0,
+840404000.0
+],
+"tags": [
+"NetIncomeLossAvailableToCommonStockholdersBasic"
+]
+}
+},
 "shares": 731995408.0,
 "shares_src": "balance sheet 2026-09-30"
 },
