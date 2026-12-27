@@ -218,3 +218,10 @@ def test_very_old_net_income_is_not_used():
     r = record(**f)
     assert r["metrics"]["earnings_yield"] is None and r["metrics"]["roe"] is None
     assert any("without gaps" in n for n in r["notes"])
+
+
+def test_unreliable_capex_means_no_fcf():
+    f = fd.select_flows(table(Q, ni=[1, 2, 3, 4, 5, 6]), ANNUAL_NI, table(Q, ocf=[10] * 6, capex=[-1] * 6), ANNUAL_CF,
+                        capex_unreliable=True)
+    r = record(**f)
+    assert f["net_income"] == 10 and r["metrics"]["fcf_yield"] is None and "capitalized interest" in r["fcf_note"]

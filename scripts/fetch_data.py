@@ -37,7 +37,7 @@ import requests
 import yfinance as yf
 
 import edgar
-from rules import (DATA_VERSION, FCF_EXCLUDED, MAX_YEAR_LAG_DAYS, PRIOR_EQUITY_DAYS, days_between, is_full_period,
+from rules import (CAPEX_UNRELIABLE, DATA_VERSION, FCF_EXCLUDED, MAX_YEAR_LAG_DAYS, PRIOR_EQUITY_DAYS, days_between, is_full_period,
                    is_older, prior_equity_ok)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -225,7 +225,7 @@ def select_equity(qb: pd.DataFrame | None, ab: pd.DataFrame | None) -> dict:
     return out
 
 
-def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
+def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False, capex_unreliable: bool = False) -> dict:
     """Net income, operating cash flow and capex, all for the same period.
 
     If free cash flow can't be calculated, `fcf_missing` says why and net
@@ -246,6 +246,8 @@ def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
     missing, kind, dates = None, None, []
     if fcf_excluded:
         missing = "excluded"
+    elif capex_unreliable:
+        missing = "reliable capital expenditure"
     elif ocf[0] is None and ocf[1] is None:
         missing = "operating cash flow"
     elif capex[0] is None and capex[1] is None:
@@ -284,7 +286,7 @@ def get_fundamentals(ticker: str, fcf_excluded: bool = False) -> dict:
                 time.sleep(5 + attempt * 10)
                 continue
 
-            flows = select_flows(qi, ai, qc, ac, fcf_excluded)
+            flows = select_flows(qi, ai, qc, ac, fcf_excluded, ticker in CAPEX_UNRELIABLE)
             eq = select_equity(qb, ab)
             equity = eq["equity"]
 
@@ -363,6 +365,8 @@ FCF_MISSING_NOTES = {
     "operating cash flow": "FCF yield is n/a because Yahoo Finance has no operating cash flow figure for this company.",
     "capital expenditure": "FCF yield is n/a because Yahoo Finance has no capital expenditure figure for this company, "
                            "and treating it as zero would overstate free cash flow.",
+    "reliable capital expenditure": "FCF yield is n/a because Yahoo Finance's capital expenditure figure for this company covers only "
+                                    "capitalized interest, not its spending on properties.",
     "matching period": "FCF yield is n/a because Yahoo Finance does not have net income, operating cash flow "
                        "and capital expenditure for the same recent 12 months.",
 }

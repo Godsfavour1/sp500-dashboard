@@ -21,6 +21,11 @@ FCF_EXCLUDED = {
     "Life & Health Insurance", "Multi-line Insurance", "Property & Casualty Insurance", "Reinsurance",
 }
 
+# Yahoo tickers whose "Capital Expenditure" is not capital expenditure.
+# WELL: it equals capitalized interest in Welltower's SEC filings ($34M in 2025),
+# leaving out what the company spends on its properties.
+CAPEX_UNRELIABLE = {"WELL"}
+
 # Two quarter-ends this many days apart are consecutive. The range allows for
 # 12- to 16-week quarters; a missing quarter leaves a gap of about 180 days.
 QUARTER_GAP_DAYS = (75, 115)
