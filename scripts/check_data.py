@@ -10,7 +10,7 @@ import json
 import sys
 from pathlib import Path
 
-from rules import FCF_EXCLUDED, is_full_period, prior_equity_ok
+from rules import FCF_EXCLUDED, is_full_period, is_older, prior_equity_ok
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "docs" / "data" / "metrics.json"
@@ -37,6 +37,12 @@ def quality_problems(stocks: list[dict]) -> dict[str, list[str]]:
     return out
 
 
+def older_data(stocks: list[dict]) -> list[str]:
+    """Stocks whose income period ends before their latest balance sheet."""
+    return [s["ticker"] for s in stocks if s["inputs"]["ni_ends"] and s["inputs"]["equity_date"]
+            and is_older(s["inputs"]["ni_ends"][0], s["inputs"]["equity_date"])]
+
+
 def main(tickers: list[str]) -> int:
     d = json.loads(DATA.read_text(encoding="utf-8"))
     stocks = d["stocks"]
@@ -57,6 +63,13 @@ def main(tickers: list[str]) -> int:
     print("\nData-quality checks (all should be 0):")
     for name, bad in problems.items():
         print(f"  {name:<40} {len(bad):>3}  {', '.join(bad[:8])}")
+
+    older = older_data(stocks)
+    sec = [s["ticker"] for s in stocks if s["inputs"]["flow_source"].startswith("SEC")]
+    sec_equity = [s["ticker"] for s in stocks if s["inputs"]["prior_source"] == "SEC"]
+    print(f"\nStill using older income data: {len(older)}  {', '.join(older)}")
+    print(f"Income figures from SEC filings: {len(sec)}  {', '.join(sec)}")
+    print(f"Year-earlier equity from SEC filings: {len(sec_equity)}  {', '.join(sec_equity)}")
 
     by = {s["ticker"]: s for s in stocks}
     print("\nSpot checks:")

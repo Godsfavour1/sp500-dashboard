@@ -11,7 +11,9 @@ Metrics
   Momentum (12-1)  = price 1 month ago / price 12 months ago - 1
 
 Net income, operating cash flow and capex cover the same period: the newest
-four consecutive quarters all three have, otherwise the same fiscal year.
+four consecutive quarters all three have, otherwise the same fiscal year. If
+that ends before the latest balance sheet, edgar.py looks for newer figures
+in SEC filings.
 
 Market cap uses the latest official close (the previous session's close
 when the dashboard is viewed the next day).
@@ -34,7 +36,9 @@ import pandas as pd
 import requests
 import yfinance as yf
 
-from rules import DATA_VERSION, FCF_EXCLUDED, MAX_YEAR_LAG_DAYS, PRIOR_EQUITY_DAYS, days_between, is_full_period, prior_equity_ok
+import edgar
+from rules import (CAPEX_UNRELIABLE, DATA_VERSION, FCF_EXCLUDED, MAX_YEAR_LAG_DAYS, PRIOR_EQUITY_DAYS, days_between, is_full_period,
+                   is_older, prior_equity_ok)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "data" / "metrics.json"
@@ -58,6 +62,7 @@ def get_constituents() -> pd.DataFrame:
         "name": table["Security"].astype(str).str.strip(),
         "sector": table["GICS Sector"].astype(str).str.strip(),
         "sub_industry": table["GICS Sub-Industry"].astype(str).str.strip(),
+        "cik": table["CIK"].astype(int),
     })
     df["yahoo"] = df["symbol"].str.replace(".", "-", regex=False)
     return df
@@ -180,10 +185,19 @@ def _total(quarterly, annual, kind, dates):
     return float((quarterly if kind == "quarters" else annual)[dates].sum())
 
 
-def period_label(ends: list[str]) -> str | None:
+def period_label(ends: list[str], source: str = "Yahoo") -> str | None:
     if not ends:
         return None
-    return ("four quarters to %s" if len(ends) == 4 else "fiscal year ending %s") % ends[0]
+    if source == "SEC":
+        return f"12 months to {ends[0]} (SEC filings)"
+    label = ("four quarters to %s" if len(ends) == 4 else "fiscal year ending %s") % ends[0]
+    return label + (" (SEC filings)" if source == "SEC fiscal year" else "")
+
+
+def _last_years(df: pd.DataFrame | None, names: list[str]) -> dict:
+    """Yahoo's two newest fiscal years, used to check SEC tags against."""
+    row = _row(df, names)
+    return {} if row is None else {str(d.date()): float(v) for d, v in row.iloc[:2].items()}
 
 
 def select_equity(qb: pd.DataFrame | None, ab: pd.DataFrame | None) -> dict:
@@ -211,7 +225,7 @@ def select_equity(qb: pd.DataFrame | None, ab: pd.DataFrame | None) -> dict:
     return out
 
 
-def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
+def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False, capex_unreliable: bool = False) -> dict:
     """Net income, operating cash flow and capex, all for the same period.
 
     If free cash flow can't be calculated, `fcf_missing` says why and net
@@ -232,6 +246,8 @@ def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
     missing, kind, dates = None, None, []
     if fcf_excluded:
         missing = "excluded"
+    elif capex_unreliable:
+        missing = "reliable capital expenditure"
     elif ocf[0] is None and ocf[1] is None:
         missing = "operating cash flow"
     elif capex[0] is None and capex[1] is None:
@@ -270,7 +286,7 @@ def get_fundamentals(ticker: str, fcf_excluded: bool = False) -> dict:
                 time.sleep(5 + attempt * 10)
                 continue
 
-            flows = select_flows(qi, ai, qc, ac, fcf_excluded)
+            flows = select_flows(qi, ai, qc, ac, fcf_excluded, ticker in CAPEX_UNRELIABLE)
             eq = select_equity(qb, ab)
             equity = eq["equity"]
 
@@ -293,13 +309,53 @@ def get_fundamentals(ticker: str, fcf_excluded: bool = False) -> dict:
                 shares, shares_src = float(fi_shares), "Yahoo shares outstanding"
 
             return {
-                **flows, **eq,
+                **flows, **eq, "flow_source": "Yahoo", "prior_source": "Yahoo", "sec_checked": False,
+                "fy": {"net_income": _last_years(ai, NI_ROWS), "ocf": _last_years(ac, OCF_ROWS),
+                       "capex": _last_years(ac, CAPEX_ROWS)},
                 "debt": debt, "shares": shares, "shares_src": shares_src,
             }
         except Exception as e:  # rate limits, transient HTTP errors
             last_err = e
             time.sleep(5 + attempt * 10)
     raise RuntimeError(f"{ticker}: {last_err}")
+
+
+# ---------------------------------------------------------------- SEC figures
+def has_older_income(f: dict) -> bool:
+    return bool(f["equity_date"]) and (not f["ni_ends"] or is_older(f["ni_ends"][0], f["equity_date"]))
+
+
+def needs_sec(f: dict) -> bool:
+    return f["equity"] is not None and (has_older_income(f) or f["equity_prior"] is None)
+
+
+def add_sec_figures(cache: dict, ciks: dict, before: dict, client=None) -> None:
+    """Fill gaps in Yahoo's figures from SEC filings. Results are kept in the cache.
+
+    `before` is the cache as it was before this run's refetch. If SEC can't be
+    reached, a complete earlier entry for the same balance sheet is kept.
+    """
+    todo = [t for t in ciks if t in cache and needs_sec(cache[t]) and not cache[t]["sec_checked"]]
+    if not todo:
+        return
+    client = client or edgar.SecClient()
+    flows = prior = 0
+    for t in todo:
+        f, old = cache[t], before.get(t)
+        data = client.company_facts(ciks[t])
+        if data is None:
+            if old and old["equity_date"] == f["equity_date"] and not needs_sec(old):
+                cache[t] = old
+            continue
+        try:
+            if has_older_income(f):
+                flows += edgar.update_flows(f, data)
+            if f["equity_prior"] is None:
+                prior += edgar.update_prior_equity(f, data)
+        except (KeyError, TypeError, ValueError) as e:
+            print(f"  unexpected SEC data for {t}: {e!r}", file=sys.stderr)
+        f["sec_checked"] = True
+    print(f"SEC: checked {len(todo)} stocks; {flows} got newer income figures, {prior} got year-earlier equity")
 
 
 # ---------------------------------------------------------------- metrics
@@ -309,6 +365,8 @@ FCF_MISSING_NOTES = {
     "operating cash flow": "FCF yield is n/a because Yahoo Finance has no operating cash flow figure for this company.",
     "capital expenditure": "FCF yield is n/a because Yahoo Finance has no capital expenditure figure for this company, "
                            "and treating it as zero would overstate free cash flow.",
+    "reliable capital expenditure": "FCF yield is n/a because Yahoo Finance's capital expenditure figure for this company covers only "
+                                    "capitalized interest, not its spending on properties.",
     "matching period": "FCF yield is n/a because Yahoo Finance does not have net income, operating cash flow "
                        "and capital expenditure for the same recent 12 months.",
 }
@@ -369,9 +427,14 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
         notes.append(debt_note)
     elif row.sub_industry == "Multi-Sector Holdings":  # Berkshire Hathaway
         notes.append(HOLDING_NOTE)
-    if f["ni_ends"] and f["equity_date"] and days_between(f["equity_date"], f["ni_ends"][0]) > 45:
-        notes.append(f"Yahoo Finance is missing some recent quarterly figures, so income (and cash flow, where shown) covers the "
-                     f"{period_label(f['ni_ends'])}. This is older than the balance sheet ({f['equity_date']}).")
+    older = bool(f["ni_ends"]) and has_older_income(f)
+    if older:
+        notes.append(f"Older data: income (and cash flow, where shown) covers the {period_label(f['ni_ends'], f['flow_source'])}, "
+                     f"but the balance sheet is from {f['equity_date']}. Matching newer figures could not be confirmed.")
+
+    def label(ends):
+        text = period_label(ends, f["flow_source"])
+        return f"{text} (older data)" if text and older else text
 
     metrics = {
         "earnings_yield": ratio(f["net_income"], mcap),
@@ -386,11 +449,13 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
         "price": price, "price_date": price_date,
         "shares": f["shares"], "shares_src": f["shares_src"], "market_cap": mcap,
         "inputs": {
-            "net_income": f["net_income"], "ni_period": period_label(f["ni_ends"]), "ni_ends": f["ni_ends"],
+            "net_income": f["net_income"], "ni_period": label(f["ni_ends"]), "ni_ends": f["ni_ends"],
             "operating_cash_flow": f["ocf"], "capex": f["capex"], "fcf": fcf,
-            "cf_period": period_label(f["cf_ends"]), "cf_ends": f["cf_ends"], "fcf_missing": f["fcf_missing"],
+            "cf_period": label(f["cf_ends"]), "cf_ends": f["cf_ends"], "fcf_missing": f["fcf_missing"],
             "equity": eq, "equity_date": f["equity_date"],
             "equity_prior": f["equity_prior"], "equity_prior_date": f["equity_prior_date"],
+            "older_data": older, "flow_source": f["flow_source"], "prior_source": f["prior_source"],
+            "sec_checked": f["sec_checked"], "sec_detail": f.get("sec_detail"),
             "avg_equity": avg_eq, "debt": f["debt"],
             "momentum": mom_inputs,
         },
@@ -464,6 +529,7 @@ def main(limit: int | None = None) -> int:
     print(f"prices to {as_of}")
 
     cache = load_cache()
+    before = dict(cache)
     today = datetime.now(timezone.utc).date()
     excluded = dict(zip(cons["yahoo"], cons["sub_industry"].isin(FCF_EXCLUDED).tolist()))
     todo = [t for t in tickers if is_stale(t, cache.get(t), today, excluded[t])]
@@ -495,6 +561,8 @@ def main(limit: int | None = None) -> int:
                 print("  failed again", e, file=sys.stderr)
             time.sleep(1)
         failed = still
+    save_cache(cache)
+    add_sec_figures(cache, dict(zip(cons["yahoo"], cons["cik"].tolist())), before)
     save_cache(cache)
     fund = {t: cache[t] for t in tickers if t in cache}
     print(f"{len(failed)} could not be refreshed" + (" (older cached figures kept where available)" if failed else ""))
@@ -538,7 +606,7 @@ def main(limit: int | None = None) -> int:
         "version": DATA_VERSION,
         "as_of": as_of,
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "source": "Prices and financial statements from Yahoo Finance via yfinance; constituents from Wikipedia.",
+        "source": "Prices and financial statements from Yahoo Finance via yfinance, with gaps filled from SEC EDGAR filings; constituents from Wikipedia.",
         "count": len(stocks),
         "stocks": stocks,
     }
