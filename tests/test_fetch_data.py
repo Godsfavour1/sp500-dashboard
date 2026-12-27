@@ -99,6 +99,7 @@ def prices(n=300, start=100.0, step=1.0):
 def record(closes=None, adj=None, sub="Software", **changes):
     f = {"net_income": 50.0, "ni_ends": Q[:4], "ocf": 80.0, "capex": -20.0, "cf_ends": Q[:4], "fcf_missing": None,
          "equity": 200.0, "equity_date": Q[0], "equity_prior": 100.0, "equity_prior_date": Q[4],
+         "flow_source": "Yahoo", "prior_source": "Yahoo", "sec_checked": False, "sec_detail": None,
          "debt": 60.0, "shares": 10.0, "shares_src": "test", **changes}
     row = SimpleNamespace(symbol="TEST", name="Test Co", sector="Any", sub_industry=sub)
     closes = prices() if closes is None else closes
@@ -131,7 +132,9 @@ def test_negative_average_equity_has_no_roe():
 
 
 def test_older_income_period_is_explained():
-    assert any("missing some recent quarterly figures" in n for n in record(ni_ends=Q[2:], cf_ends=Q[2:])["notes"])
+    r = record(ni_ends=Q[2:], cf_ends=Q[2:])
+    assert any(n.startswith("Older data") for n in r["notes"])
+    assert r["inputs"]["ni_period"] == r["inputs"]["cf_period"] == "four quarters to 2026-03-31 (older data)"
     assert not record()["notes"]
 
 

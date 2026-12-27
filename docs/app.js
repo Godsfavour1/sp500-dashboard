@@ -85,7 +85,7 @@ const METRICS = {
       const rows = [["Net income", `${money(i.net_income)} · ${i.ni_period || "period n/a"}`]];
       if (i.equity_prior != null) {
         rows.push(["Equity now", `${money(i.equity)}  (${date(i.equity_date)})`]);
-        rows.push(["Equity a year earlier", `${money(i.equity_prior)}  (${date(i.equity_prior_date)})`]);
+        rows.push(["Equity a year earlier", `${money(i.equity_prior)}  (${date(i.equity_prior_date)}${i.prior_source === "SEC" ? ", SEC filing" : ""})`]);
         rows.push(["Average equity", `(${money(i.equity)} + ${money(i.equity_prior)}) ÷ 2 = ${money(i.avg_equity)}`]);
       } else {
         rows.push(["Shareholders' equity", `${money(i.equity)}  (${date(i.equity_date)}; no balance sheet from about a year earlier, so latest only)`]);

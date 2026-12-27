@@ -36,6 +36,9 @@ def main() -> None:
         i = s["inputs"]
         if i["equity"] is None or i["net_income"] is None or not s["shares"]:
             continue
+        # A stock still waiting for SEC figures needs its full statements again.
+        if not i["sec_checked"] and (i["older_data"] or i["equity_prior"] is None):
+            continue
         key = s["ticker"].replace(".", "-")
         if key in cache:
             continue
@@ -43,6 +46,8 @@ def main() -> None:
             "net_income": i["net_income"], "ni_ends": i["ni_ends"],
             "ocf": i["operating_cash_flow"], "capex": i["capex"], "cf_ends": i["cf_ends"],
             "fcf_missing": i["fcf_missing"],
+            "flow_source": i["flow_source"], "prior_source": i["prior_source"],
+            "sec_checked": i["sec_checked"], "sec_detail": i["sec_detail"],
             "equity": i["equity"], "equity_date": i["equity_date"],
             "equity_prior": i["equity_prior"], "equity_prior_date": i["equity_prior_date"],
             "debt": i["debt"], "shares": s["shares"], "shares_src": s["shares_src"],

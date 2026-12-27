@@ -7,7 +7,7 @@ from datetime import date
 
 # Raise this whenever the calculation of cached fundamentals changes. Older
 # cache and metrics files are then ignored instead of being mixed in.
-DATA_VERSION = 2
+DATA_VERSION = 3
 
 # GICS sub-industries where free cash flow isn't meaningful. Deposits, loans,
 # trading positions and policy money run through operating cash flow. The rest
@@ -48,3 +48,13 @@ def is_full_period(ends: list[str]) -> bool:
 
 def prior_equity_ok(latest: str, prior: str) -> bool:
     return abs(days_between(latest, prior) - PRIOR_EQUITY_DAYS) <= PRIOR_EQUITY_TOLERANCE
+
+
+# Yahoo rounds period ends to the month end (Sep 27 becomes Sep 30), so dates
+# this close together are the same period end.
+SAME_DATE_DAYS = 10
+
+
+def is_older(period_end: str, balance_date: str) -> bool:
+    """True if an income period ends before the balance sheet it is used with."""
+    return days_between(balance_date, period_end) > SAME_DATE_DAYS
