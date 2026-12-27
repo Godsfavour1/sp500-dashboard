@@ -21,6 +21,10 @@ const signedPct = (v) => (v == null ? "n/a" : `${v >= 0 ? "+" : "−"}${Math.abs
 const times = (v) => (v == null ? "n/a" : `${v.toFixed(2)}×`);
 const dec = (v) => (v == null ? "n/a" : v.toFixed(3));
 const date = (s) => (s ? new Date(s + "T12:00:00Z").toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" }) : "n/a");
+const ordinal = (n) => {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  return `${n}${(!teen && { 1: "st", 2: "nd", 3: "rd" }[n % 10]) || "th"}`;
+};
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // ---------- metric definitions ----------
@@ -167,7 +171,7 @@ function show(s) {
     return `<button class="metric" role="tab" id="tab-${k}" data-k="${k}" aria-selected="${k === currentMetric}">
       <span class="m-label">${m.label}</span>
       <span class="m-value ${v == null ? "na" : ""}">${v == null ? "n/a" : m.fmt(v)}</span>
-      <span class="m-rank">${p == null ? "No rank" : `<span class="bar"><i style="width:${p}%"></i></span><span class="num">${p}th pct</span>`}</span>
+      <span class="m-rank">${p == null ? "No rank" : `<span class="bar"><i style="width:${p}%"></i></span><span class="num">${ordinal(p)} pct</span>`}</span>
     </button>`;
   }).join("");
 
