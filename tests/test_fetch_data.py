@@ -206,3 +206,12 @@ def test_very_old_shared_year_is_not_used():
     f = fd.select_flows(table(Q, ni=[1, 2, 3, 4, 5, 6]), ANNUAL_NI, table(Q, ocf=[10] * 6),
                         table(FY, ocf=[2000, 1800], capex=[None, -400]))
     assert f["net_income"] == 10 and f["ocf"] is None and f["fcf_missing"] == "matching period"
+
+
+def test_very_old_net_income_is_not_used():
+    gap = [Q[0], Q[1], Q[2], "2025-06-30", "2025-03-31"]
+    f = fd.select_flows(table(gap, ni=[1, 2, 3, 4, 5]), table(["2024-12-31"], ni=[-900]), None, None)
+    assert f["net_income"] is None and f["ni_ends"] == []
+    r = record(**f)
+    assert r["metrics"]["earnings_yield"] is None and r["metrics"]["roe"] is None
+    assert any("without gaps" in n for n in r["notes"])

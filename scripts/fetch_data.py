@@ -221,6 +221,14 @@ def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
     ocf = _row(qc, OCF_ROWS), _row(ac, OCF_ROWS)
     capex = _row(qc, CAPEX_ROWS), _row(ac, CAPEX_ROWS)
 
+    newest = max((r.index[0] for r in ni if r is not None), default=None)
+
+    def pick(quarterly, annual):
+        kind, dates = select_period(quarterly, annual)
+        if kind == "year" and (newest - dates[0]).days > MAX_YEAR_LAG_DAYS:
+            return None, []  # too old to compare with today's market cap
+        return kind, dates
+
     missing, kind, dates = None, None, []
     if fcf_excluded:
         missing = "excluded"
@@ -229,12 +237,11 @@ def select_flows(qi, ai, qc, ac, fcf_excluded: bool = False) -> dict:
     elif capex[0] is None and capex[1] is None:
         missing = "capital expenditure"
     else:
-        kind, dates = select_period([ni[0], ocf[0], capex[0]], [ni[1], ocf[1], capex[1]])
-        newest = max((r.index[0] for r in ni if r is not None), default=None)
-        if kind is None or kind == "year" and (newest - dates[0]).days > MAX_YEAR_LAG_DAYS:
+        kind, dates = pick([ni[0], ocf[0], capex[0]], [ni[1], ocf[1], capex[1]])
+        if kind is None:
             missing = "matching period"
     if missing:
-        kind, dates = select_period([ni[0]], [ni[1]])
+        kind, dates = pick([ni[0]], [ni[1]])
 
     ends = [str(d.date()) for d in dates]
     has_cf = missing is None
@@ -302,7 +309,8 @@ FCF_MISSING_NOTES = {
     "operating cash flow": "FCF yield is n/a because Yahoo Finance has no operating cash flow figure for this company.",
     "capital expenditure": "FCF yield is n/a because Yahoo Finance has no capital expenditure figure for this company, "
                            "and treating it as zero would overstate free cash flow.",
-    "matching period": "FCF yield is n/a because net income and cash flow are not available for the same recent period.",
+    "matching period": "FCF yield is n/a because Yahoo Finance does not have net income, operating cash flow "
+                       "and capital expenditure for the same recent 12 months.",
 }
 
 
@@ -351,6 +359,8 @@ def build_record(row, closes: pd.Series, adj_closes: pd.Series, f: dict) -> dict
     elif eq is not None and f["equity_prior"] is None:
         notes.append("No balance sheet is available from about a year earlier (365 days, give or take 45), "
                      "so ROE uses the latest equity only, not an average.")
+    if f["net_income"] is None:
+        notes.append("Yahoo Finance has no recent 12 months of net income without gaps, so earnings yield and ROE are not available.")
     if fcf is None and f["fcf_missing"]:
         notes.append(FCF_MISSING_NOTES[f["fcf_missing"]])
     debt_note = None
