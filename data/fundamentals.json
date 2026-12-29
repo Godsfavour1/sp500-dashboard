@@ -17447,7 +17447,7 @@
 "equity_prior": 12005000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "matching period",
-"fetched": "2026-12-27",
+"fetched": "2026-12-29",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17467,7 +17467,7 @@
 "ni_ends": [],
 "ocf": null,
 "prior_source": "Yahoo",
-"sec_checked": true,
+"sec_checked": false,
 "shares": 5044222368.0,
 "shares_src": "Yahoo shares outstanding"
 },
