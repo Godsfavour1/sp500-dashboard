@@ -330,7 +330,7 @@
 "equity_prior": 11770000000.0,
 "equity_prior_date": "2025-08-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -459,7 +459,7 @@
 "equity_prior": 6373800000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -588,7 +588,7 @@
 "equity_prior": 30389300000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -661,7 +661,7 @@
 "equity_prior": 41085000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {},
@@ -825,7 +825,7 @@
 "equity_prior": 9996113000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -1035,7 +1035,7 @@
 "equity_prior": 11718000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -1164,7 +1164,7 @@
 "equity_prior": 9619000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -1443,7 +1443,7 @@
 "equity_prior": 1844500000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -1716,7 +1716,7 @@
 "equity_prior": 9282000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -1754,7 +1754,7 @@
 "equity_prior": 4474028000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -2093,7 +2093,7 @@
 "equity_prior": -8250000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -2118,7 +2118,7 @@
 ],
 "ocf": 2502000000.0,
 "prior_source": "Yahoo",
-"sec_checked": true,
+"sec_checked": false,
 "shares": 791896311.0,
 "shares_src": "balance sheet 2026-09-30"
 },
@@ -2352,7 +2352,7 @@
 "equity_prior": 653070000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -2390,7 +2390,7 @@
 "equity_prior": 12077800000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -2981,7 +2981,7 @@
 "equity_prior": 5007565000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "capital expenditure",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {},
@@ -3145,7 +3145,7 @@
 "equity_prior": 3640678000.0,
 "equity_prior_date": "2025-07-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -3226,7 +3226,7 @@
 "equity_prior": 71855000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {},
@@ -3309,7 +3309,7 @@
 "equity_prior": 8535000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -3352,7 +3352,7 @@
 "equity_prior": -1493000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -3395,7 +3395,7 @@
 "equity_prior": 11928000000.0,
 "equity_prior_date": "2025-08-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -3481,7 +3481,7 @@
 "equity_prior": 2539700000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -3524,7 +3524,7 @@
 "equity_prior": 14350000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -4426,7 +4426,7 @@
 "equity_prior": 16023224000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "matching period",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -4512,7 +4512,7 @@
 "equity_prior": 64923000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -4796,7 +4796,7 @@
 "equity_prior": 23309000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -5220,7 +5220,7 @@
 "equity_prior": 72928000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -5854,7 +5854,7 @@
 "equity_prior": 23025030000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "capital expenditure",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {},
@@ -5876,7 +5876,7 @@
 ],
 "ocf": null,
 "prior_source": "Yahoo",
-"sec_checked": true,
+"sec_checked": false,
 "shares": 374888000.0,
 "shares_src": "balance sheet 2026-09-30"
 },
@@ -6531,7 +6531,7 @@
 "equity_prior": 4938500000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -6652,7 +6652,7 @@
 "equity_prior": 3890000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -6910,7 +6910,7 @@
 "equity_prior": 23151622000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -7151,7 +7151,7 @@
 "equity_prior": 16661702000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -7176,7 +7176,7 @@
 ],
 "ocf": 5443427000.0,
 "prior_source": "Yahoo",
-"sec_checked": true,
+"sec_checked": false,
 "shares": 477821012.0,
 "shares_src": "balance sheet 2026-09-30"
 },
@@ -7194,7 +7194,7 @@
 "equity_prior": 10289100000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -7409,7 +7409,7 @@
 "equity_prior": 1337000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8121,7 +8121,7 @@
 "equity_prior": 21107000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8405,7 +8405,7 @@
 "equity_prior": 9015312000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8448,7 +8448,7 @@
 "equity_prior": 735100000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8486,7 +8486,7 @@
 "equity_prior": 6503900000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "matching period",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8529,7 +8529,7 @@
 "equity_prior": 24434000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8701,7 +8701,7 @@
 "equity_prior": 2457000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8744,7 +8744,7 @@
 "equity_prior": 8646000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -8787,7 +8787,7 @@
 "equity_prior": 21540000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -9277,7 +9277,7 @@
 "equity_prior": 124402000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -9487,7 +9487,7 @@
 "equity_prior": -5335000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -9611,7 +9611,7 @@
 "equity_prior": 4984000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -9993,7 +9993,7 @@
 "equity_prior": 6661000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -10375,7 +10375,7 @@
 "equity_prior": 4011400000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -10530,7 +10530,7 @@
 "equity_prior": 4651194000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -10917,7 +10917,7 @@
 "equity_prior": 556552000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -11256,7 +11256,7 @@
 "equity_prior": 79277000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -11372,7 +11372,7 @@
 "equity_prior": 20102000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -11827,7 +11827,7 @@
 "equity_prior": 4909000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -12025,7 +12025,7 @@
 "equity_prior": 1070100000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -12068,7 +12068,7 @@
 "equity_prior": 38616000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -12278,7 +12278,7 @@
 "equity_prior": 7307000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "matching period",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -12303,7 +12303,7 @@
 ],
 "ocf": null,
 "prior_source": "Yahoo",
-"sec_checked": true,
+"sec_checked": false,
 "shares": 259361652.0,
 "shares_src": "balance sheet 2026-09-30"
 },
@@ -12364,7 +12364,7 @@
 "equity_prior": 10192752000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -13113,7 +13113,7 @@
 "equity_prior": 194066000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -13500,7 +13500,7 @@
 "equity_prior": 51850000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -13753,7 +13753,7 @@
 "equity_prior": 363076000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -13796,7 +13796,7 @@
 "equity_prior": 2327000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -13963,7 +13963,7 @@
 "equity_prior": 2193083000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14006,7 +14006,7 @@
 "equity_prior": 12023000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14092,7 +14092,7 @@
 "equity_prior": 54181000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14307,7 +14307,7 @@
 "equity_prior": 15988000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14436,7 +14436,7 @@
 "equity_prior": 15141000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14517,7 +14517,7 @@
 "equity_prior": 12956000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14560,7 +14560,7 @@
 "equity_prior": 20770000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14603,7 +14603,7 @@
 "equity_prior": 100131000000.0,
 "equity_prior_date": "2025-07-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -14775,7 +14775,7 @@
 "equity_prior": 10045000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -15025,7 +15025,7 @@
 "equity_prior": 7905400000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -15240,7 +15240,7 @@
 "equity_prior": 1318821000.0,
 "equity_prior_date": "2025-07-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -15746,7 +15746,7 @@
 "equity_prior": 12826037000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -15827,7 +15827,7 @@
 "equity_prior": 52635541000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "capital expenditure",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {},
@@ -15867,7 +15867,7 @@
 "equity_prior": 6590457000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -15910,7 +15910,7 @@
 "equity_prior": -10914000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -16238,7 +16238,7 @@
 "equity_prior": 9312123000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -16736,7 +16736,7 @@
 "equity_prior": 12259000000.0,
 "equity_prior_date": "2025-06-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17069,7 +17069,7 @@
 "equity_prior": 5732569000.0,
 "equity_prior_date": "2025-07-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17155,7 +17155,7 @@
 "equity_prior": 64514000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17284,7 +17284,7 @@
 "equity_prior": -8096600000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17408,7 +17408,7 @@
 "equity_prior": 5925900000.0,
 "equity_prior_date": "2025-07-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17446,7 +17446,7 @@
 "equity_prior": 12005000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "matching period",
-"fetched": "2027-01-01",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17613,7 +17613,7 @@
 "equity_prior": 5819000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17871,7 +17871,7 @@
 "equity_prior": 33133000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -17957,7 +17957,7 @@
 "equity_prior": 7009100000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -18124,7 +18124,7 @@
 "equity_prior": 7500400000.0,
 "equity_prior_date": "2025-08-31",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -18374,7 +18374,7 @@
 "equity_prior": 2067000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -19114,7 +19114,7 @@
 "equity_prior": 10814500000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": "excluded",
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -19278,7 +19278,7 @@
 "equity_prior": 18085000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -19837,7 +19837,7 @@
 "equity_prior": 17304000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20251,7 +20251,7 @@
 "equity_prior": 11937915000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20294,7 +20294,7 @@
 "equity_prior": 376700000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20423,7 +20423,7 @@
 "equity_prior": 17318800000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20552,7 +20552,7 @@
 "equity_prior": 15217600000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20632,7 +20632,7 @@
 "equity_prior": 105042000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -20804,7 +20804,7 @@
 "equity_prior": 6117000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -21182,7 +21182,7 @@
 "equity_prior": 3051500000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -21225,7 +21225,7 @@
 "equity_prior": 7735000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -21483,7 +21483,7 @@
 "equity_prior": 22507398000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -21569,7 +21569,7 @@
 "equity_prior": 12756500000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
@@ -21655,7 +21655,7 @@
 "equity_prior": 5398000000.0,
 "equity_prior_date": "2025-09-30",
 "fcf_missing": null,
-"fetched": "2026-12-27",
+"fetched": "2027-01-02",
 "flow_source": "Yahoo",
 "fy": {
 "capex": {
